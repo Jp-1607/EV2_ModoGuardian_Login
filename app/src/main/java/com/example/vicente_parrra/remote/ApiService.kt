@@ -25,6 +25,9 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 
 interface ApiService {
+    @GET("salud")
+    suspend fun salud(): SaludApi
+
     @POST("sesiones")
     suspend fun autenticar(@Body datos: Credenciales): Sesion
 
@@ -41,34 +44,36 @@ interface ApiService {
     suspend fun registrarGoogle(@Body datos: CredencialGoogle): Sesion
 
     @DELETE("sesiones/actual")
-    suspend fun cerrar(@Header("Authorization") sesion: String): Response<Unit>
+    suspend fun cerrar(@Header("X-InsertCode-Sesion") sesion: String): Response<Unit>
 
     @GET("operacion")
-    suspend fun consultar(@Header("Authorization") sesion: String): Operacion
+    suspend fun consultar(@Header("X-InsertCode-Sesion") sesion: String): Operacion
 
     @GET("rutas-disponibles")
-    suspend fun rutasDisponibles(@Header("Authorization") sesion: String): List<RutaDisponible>
+    suspend fun rutasDisponibles(@Header("X-InsertCode-Sesion") sesion: String): List<RutaDisponible>
 
     @POST("pedidos")
-    suspend fun crearPedido(@Header("Authorization") sesion: String, @Body datos: NuevoPedido): Pedido
+    suspend fun crearPedido(@Header("X-InsertCode-Sesion") sesion: String, @Body datos: NuevoPedido): Pedido
 
     @PATCH("entregas/{id}/estado")
     suspend fun actualizarEntrega(
-        @Header("Authorization") sesion: String,
+        @Header("X-InsertCode-Sesion") sesion: String,
         @Path("id") id: String,
         @Body datos: CambioEntrega
     ): Entrega
 
     @GET("usuarios")
-    suspend fun usuarios(@Header("Authorization") sesion: String): Administracion
+    suspend fun usuarios(@Header("X-InsertCode-Sesion") sesion: String): Administracion
 
     @POST("usuarios")
-    suspend fun crearUsuario(@Header("Authorization") sesion: String, @Body datos: CambiosUsuario): Usuario
+    suspend fun crearUsuario(@Header("X-InsertCode-Sesion") sesion: String, @Body datos: CambiosUsuario): Usuario
 
     @PUT("usuarios/{id}")
     suspend fun editarUsuario(
-        @Header("Authorization") sesion: String,
+        @Header("X-InsertCode-Sesion") sesion: String,
         @Path("id") id: String,
         @Body datos: CambiosUsuario
     ): Usuario
 }
+
+data class SaludApi(val estado: String)

@@ -40,6 +40,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -86,6 +89,10 @@ private fun InsertCode(login: LoginViewModel = viewModel(), modelo: OperacionVie
     val acceso by login.estado.collectAsStateWithLifecycle()
     val operacion by modelo.estado.collectAsStateWithLifecycle()
     val sesion = acceso.sesion
+    val ciclo = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(ciclo, sesion) {
+        if (sesion == null) ciclo.repeatOnLifecycle(Lifecycle.State.STARTED) { login.comprobarConexion() }
+    }
     LaunchedEffect(sesion) { modelo.conectar(sesion) }
     LaunchedEffect(operacion.sesionVencida) {
         if (operacion.sesionVencida) login.cerrarSesion("Tu sesión caducó. Vuelve a ingresar.")

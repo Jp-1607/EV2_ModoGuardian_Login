@@ -51,8 +51,12 @@ fun UsuariosScreen(
                     Text(usuario.nombre, style = MaterialTheme.typography.titleLarge)
                     Text(usuario.correo)
                     Text("${usuario.rol.etiqueta} · ${if (usuario.activo) "Activa" else "Inactiva"}")
-                    Accion("Editar cuenta", { limpiar(); editando = usuario.id },
-                        habilitada = disponible, secundaria = true)
+                    if (usuario.id in setOf("admin", "supervisor", "vendedor", "repartidor")) {
+                        Text("Cuenta base de evaluación", style = MaterialTheme.typography.labelMedium)
+                    } else {
+                        Accion("Editar cuenta", { limpiar(); editando = usuario.id },
+                            habilitada = disponible, secundaria = true)
+                    }
                 }
             }
         } else {

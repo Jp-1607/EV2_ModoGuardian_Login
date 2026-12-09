@@ -13,14 +13,10 @@ android {
         applicationId = "com.example.vicente_parrra"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
-        val apiUrl = providers.gradleProperty("insertCodeApiUrl").orElse("http://10.0.2.2:8080/").get()
-        require(apiUrl.endsWith("/") && (apiUrl.startsWith("https://") ||
-            Regex("""http://(10\.0\.2\.2|127\.0\.0\.1):[0-9]+/""").matches(apiUrl)) &&
-            apiUrl.none { it == '"' || it == '\\' || it.isWhitespace() })
-        buildConfigField("String", "API_URL", "\"$apiUrl\"")
+        buildConfigField("String", "API_URL", "\"https://insertcode-ventas-dsy1105-004d.proudgnat21.chatgpt.site/\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

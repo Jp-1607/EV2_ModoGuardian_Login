@@ -88,7 +88,7 @@ fun LoginScreen(modelo: LoginViewModel) {
         SelectorGoogleDemo(
             elegirFicticia = {
                 desafioDemo = null
-                modelo.ingresarGoogleDemo(desafio, "ejemplo")
+                modelo.ingresarGoogleDemo(desafio, GoogleCuentaAndroid.seudonimoDemo(contexto, "cuenta-ficticia"))
             },
             elegirDispositivo = {
                 try {
@@ -185,6 +185,12 @@ private fun FormularioLogin(
             if (registro) "Crea una cuenta de prueba" else "Acceso al sistema",
             Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge
         )
+        val conexion = when (estado.disponible) {
+            true -> "API de prueba conectada"
+            false -> "API sin conexión. Revisa internet y vuelve a ingresar."
+            null -> "Conectando con la API…"
+        }
+        Text(conexion, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodySmall)
         if (registro) {
             OutlinedTextField(
                 estado.nombre, nombre, Modifier.fillMaxWidth(), enabled = !estado.isLoading,

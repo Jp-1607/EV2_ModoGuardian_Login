@@ -1,6 +1,7 @@
 package com.example.vicente_parrra.model
 
 data class LoginUiState(
+    val disponible: Boolean? = null,
     val registrando: Boolean = false,
     val nombre: String = "",
     val email: String = "",

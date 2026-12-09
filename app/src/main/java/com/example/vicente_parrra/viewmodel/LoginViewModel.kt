@@ -29,6 +29,17 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     )
     val estado = datos.asStateFlow()
 
+    suspend fun comprobarConexion() {
+        val disponible = try {
+            repository.disponible()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            false
+        }
+        datos.update { it.copy(disponible = disponible) }
+    }
+
     fun onNombreChange(valor: String) = datos.update {
         it.copy(nombre = valor, errores = it.errores.copy(nombre = null, general = null))
     }

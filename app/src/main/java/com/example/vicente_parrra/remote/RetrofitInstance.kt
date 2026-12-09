@@ -10,7 +10,7 @@ object RetrofitInstance {
     val api: ApiService by lazy {
         Retrofit.Builder()
             .baseUrl(BuildConfig.API_URL)
-            .client(OkHttpClient.Builder().callTimeout(8, TimeUnit.SECONDS).build())
+            .client(OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ApiService::class.java)
