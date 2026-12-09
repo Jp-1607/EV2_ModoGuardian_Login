@@ -1,0 +1,14 @@
+InsertCode · Evaluación 3 · DSY1105-004D
+
+Instala el APK en Android 7.0 o superior y ábrelo con Wi-Fi o datos móviles.
+
+Administrador   admin@insertcode.test
+Supervisor      supervisor@insertcode.test
+Vendedor        vendedor@insertcode.test
+Repartidor      repartidor@insertcode.test
+
+Contraseña de las cuatro cuentas ficticias: InsertCode2026!
+
+Para registrar un vendedor, pulsa Crear cuenta y usa un correo @insertcode.test.
+Para probar Google, registra primero la cuenta de demostración desde Crear cuenta.
+Después cierra sesión y elige la misma cuenta en Ingresar con Google.
