@@ -91,9 +91,11 @@ private fun InsertCode(login: LoginViewModel = viewModel(), modelo: OperacionVie
     val sesion = acceso.sesion
     val ciclo = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(ciclo, sesion) {
-        if (sesion == null) ciclo.repeatOnLifecycle(Lifecycle.State.STARTED) { login.comprobarConexion() }
+        ciclo.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            modelo.conectar(sesion)
+            if (sesion == null) login.comprobarConexion()
+        }
     }
-    LaunchedEffect(sesion) { modelo.conectar(sesion) }
     LaunchedEffect(operacion.sesionVencida) {
         if (operacion.sesionVencida) login.cerrarSesion("Tu sesión caducó. Vuelve a ingresar.")
     }

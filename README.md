@@ -5,7 +5,7 @@ MVP para Android de la Evaluación 3 de DSY1105-004D. Un vendedor registra un pe
 ## Probar en el celular
 
 1. Extrae el ZIP, instala **InsertCode-Evaluacion-3.apk** en un teléfono Android 7.0 o superior y abre **InsertCode · Ventas y Distribución** con Wi-Fi o datos móviles.
-2. Espera el mensaje **API de prueba conectada**. La aplicación consulta el servicio al abrir la pantalla de acceso y al volver a ella.
+2. Espera el mensaje **API de prueba conectada**. La aplicación consulta el servicio al abrir la pantalla de acceso. Si vuelves a la app con una sesión abierta, actualiza los datos de ese perfil.
 3. Ingresa con una de las siguientes cuentas. La contraseña de las cuatro es **InsertCode2026!**. El archivo **ACCESOS-DE-PRUEBA.txt** también contiene estos datos.
 
 | Perfil | Correo de prueba | Qué comprobar |

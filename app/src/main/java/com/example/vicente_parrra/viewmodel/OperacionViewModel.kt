@@ -46,7 +46,10 @@ class OperacionViewModel(application: Application) : AndroidViewModel(applicatio
     private var tarea: Job? = null
 
     fun conectar(actual: Sesion?) {
-        if (sesion?.token == actual?.token) return
+        if (sesion?.token == actual?.token) {
+            if (actual != null) actualizar()
+            return
+        }
         tarea?.cancel()
         sesion = actual
         datos.value = OperacionUiState()
