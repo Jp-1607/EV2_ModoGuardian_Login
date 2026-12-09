@@ -1,0 +1,192 @@
+{
+  "clientes": [
+    {
+      "id": "C-01",
+      "nombre": "Nexo Austral",
+      "sucursal": "Alameda",
+      "direccion": "Punto de prueba Alameda"
+    },
+    {
+      "id": "C-02",
+      "nombre": "Mercado Litoral",
+      "sucursal": "Providencia",
+      "direccion": "Punto de prueba Providencia"
+    },
+    {
+      "id": "C-03",
+      "nombre": "Trama Comercial",
+      "sucursal": "Las Condes",
+      "direccion": "Punto de prueba Las Condes"
+    }
+  ],
+  "productos": [
+    {
+      "id": "P-01",
+      "nombre": "Panel comercial",
+      "categoria": "Software",
+      "descripcion": "Licencia para consultar ventas e inventario.",
+      "precio": 450000
+    },
+    {
+      "id": "P-02",
+      "nombre": "Rastreador de flota",
+      "categoria": "Hardware",
+      "descripcion": "Módulo de seguimiento de vehículos.",
+      "precio": 120000
+    },
+    {
+      "id": "P-03",
+      "nombre": "Terminal de despacho",
+      "categoria": "Hardware",
+      "descripcion": "Terminal portátil para confirmar entregas.",
+      "precio": 180000
+    }
+  ],
+  "pedidos": [
+    {
+      "id": "PED-001",
+      "clienteId": "C-01",
+      "cliente": "Nexo Austral",
+      "fecha": "2026-12-09",
+      "prioridad": "ALTA",
+      "estado": "PENDIENTE",
+      "total": 450000,
+      "items": [
+        {
+          "productoId": "P-01",
+          "nombre": "Panel comercial",
+          "cantidad": 1,
+          "precio": 450000
+        }
+      ]
+    },
+    {
+      "id": "PED-002",
+      "clienteId": "C-02",
+      "cliente": "Mercado Litoral",
+      "fecha": "2026-12-09",
+      "prioridad": "NORMAL",
+      "estado": "EN_RUTA",
+      "total": 240000,
+      "items": [
+        {
+          "productoId": "P-02",
+          "nombre": "Rastreador de flota",
+          "cantidad": 2,
+          "precio": 120000
+        }
+      ]
+    },
+    {
+      "id": "PED-003",
+      "clienteId": "C-03",
+      "cliente": "Trama Comercial",
+      "fecha": "2026-12-09",
+      "prioridad": "NORMAL",
+      "estado": "ENTREGADO",
+      "total": 540000,
+      "items": [
+        {
+          "productoId": "P-03",
+          "nombre": "Terminal de despacho",
+          "cantidad": 3,
+          "precio": 180000
+        }
+      ]
+    }
+  ],
+  "rutas": [
+    {
+      "id": "R-01",
+      "nombre": "Alameda · Oriente",
+      "sucursal": "Alameda",
+      "vehiculo": "Furgón de prueba 01",
+      "repartidorId": "repartidor",
+      "repartidor": "Distribución Alameda",
+      "latitud": -33.458,
+      "longitud": -70.68
+    }
+  ],
+  "entregas": [
+    {
+      "id": "ENT-001",
+      "pedidoId": "PED-001",
+      "rutaId": "R-01",
+      "orden": 1,
+      "repartidorId": "repartidor",
+      "cliente": "Nexo Austral",
+      "direccion": "Punto de prueba Alameda",
+      "horario": "09:30–10:00",
+      "estado": "PENDIENTE",
+      "latitud": -33.451,
+      "longitud": -70.668
+    },
+    {
+      "id": "ENT-002",
+      "pedidoId": "PED-002",
+      "rutaId": "R-01",
+      "orden": 2,
+      "repartidorId": "repartidor",
+      "cliente": "Mercado Litoral",
+      "direccion": "Punto de prueba Providencia",
+      "horario": "10:45–11:15",
+      "estado": "EN_RUTA",
+      "latitud": -33.43,
+      "longitud": -70.615
+    },
+    {
+      "id": "ENT-003",
+      "pedidoId": "PED-003",
+      "rutaId": "R-01",
+      "orden": 3,
+      "repartidorId": "repartidor",
+      "cliente": "Trama Comercial",
+      "direccion": "Punto de prueba Las Condes",
+      "horario": "12:00–12:30",
+      "estado": "ENTREGADO",
+      "latitud": -33.413,
+      "longitud": -70.57
+    }
+  ],
+  "metaVentas": 1500000,
+  "usuarios": [
+    {
+      "id": "admin",
+      "nombre": "Administración",
+      "rol": "ADMIN",
+      "activo": true,
+      "correo": "admin@insertcode.test",
+      "sal": "66465930350614b8334d69e3cc470bc4e0305d95cc5c52112cab96b2c7b9212d",
+      "hash": "931928cdd2834f846f4ec7555db65ae3b765ddde642d4ae5c088ed4d2f2a70f7"
+    },
+    {
+      "id": "supervisor",
+      "nombre": "Supervisión de operaciones",
+      "rol": "SUPERVISOR",
+      "activo": true,
+      "correo": "supervisor@insertcode.test",
+      "sal": "c6ff6816cabd7eeef2041bc7fba12dd503d7b7e7cc3ee715760bbc66fff5bb9c",
+      "hash": "36e64e4a769d2dbd9cfd47e11fa8f73dac8989c75586a2fba21f71d637ed8ea2"
+    },
+    {
+      "id": "vendedor",
+      "nombre": "Ventas en terreno",
+      "rol": "VENDEDOR",
+      "activo": true,
+      "correo": "vendedor@insertcode.test",
+      "sal": "a1a6316cf9bbfe60bdb9c873ae0d9e5cd883045e5da938adf8ad96cbd4b5c837",
+      "hash": "efe5541da13dc03f7e0409783f730a28a45dfdb1d874020869bb41f15738dc63"
+    },
+    {
+      "id": "repartidor",
+      "nombre": "Distribución Alameda",
+      "rol": "REPARTIDOR",
+      "activo": true,
+      "correo": "repartidor@insertcode.test",
+      "sal": "8e1727b520019e5e6764d5b55ef678efc39a7d92d354c7e47aa1dff5928efd59",
+      "hash": "90cdb435cb77b33462f52d1542548dc4c7c659a6aa00e02018411be7020c5b0b"
+    }
+  ],
+  "sesiones": {},
+  "desafios": {}
+}
