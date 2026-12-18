@@ -1,6 +1,22 @@
 package com.example.vicente_parrra
 
-import android.graphics.Color.TRANSPARENT
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
+import com.example.vicente_parrra.ui.theme.AzulBrillante
+import com.example.vicente_parrra.ui.theme.TextoSecundario
+import com.example.vicente_parrra.ui.theme.TextoPrincipal
+import com.example.vicente_parrra.ui.screen.NotasScreen
+import com.example.vicente_parrra.ui.screen.TurnoScreen
+import com.example.vicente_parrra.ui.screen.IndicadorScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -75,11 +91,14 @@ import com.example.vicente_parrra.ui.utils.rememberWindowSizeClass
 import com.example.vicente_parrra.viewmodel.LoginViewModel
 import com.example.vicente_parrra.viewmodel.OperacionUiState
 import com.example.vicente_parrra.viewmodel.OperacionViewModel
+import androidx.compose.ui.graphics.Color
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(TRANSPARENT, TRANSPARENT))
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         setContent { Vicente_parrraTheme { InsertCode() } }
     }
 }
@@ -90,7 +109,7 @@ private fun InsertCode(login: LoginViewModel = viewModel(), modelo: OperacionVie
     val operacion by modelo.estado.collectAsStateWithLifecycle()
     val sesion = acceso.sesion
     val ciclo = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(ciclo, sesion) {
+    LaunchedEffect(ciclo, sesion?.token) {
         ciclo.repeatOnLifecycle(Lifecycle.State.STARTED) {
             modelo.conectar(sesion)
             if (sesion == null) login.comprobarConexion()
@@ -104,7 +123,19 @@ private fun InsertCode(login: LoginViewModel = viewModel(), modelo: OperacionVie
         Scaffold { margen -> Box(Modifier.padding(margen)) { LoginScreen(login) } }
     } else {
         key(sesion.usuario.id) {
-            OperacionApp(sesion, operacion, modelo) {
+            sesion.codigo?.let { codigo ->
+                AlertDialog(
+                    onDismissRequest = {},
+                    title = { Text("Guarda tu código de recuperación") },
+                    text = {
+                        SelectionContainer {
+                            Text("$codigo\n\nCópialo ahora. Te permitirá cambiar la contraseña una sola vez.")
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = login::ocultarCodigo) { Text("Ya lo guardé") } }
+                )
+            }
+            OperacionApp(sesion, operacion, modelo, login) {
                 modelo.conectar(null)
                 login.cerrarSesion()
             }
@@ -117,6 +148,7 @@ private fun OperacionApp(
     sesion: Sesion,
     estado: OperacionUiState,
     modelo: OperacionViewModel,
+    login: LoginViewModel,
     salir: () -> Unit
 ) {
     val nav = rememberNavController()
@@ -136,11 +168,17 @@ private fun OperacionApp(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Espacio.l, vertical = Espacio.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text("InsertCode", color = Pino, style = MaterialTheme.typography.titleLarge)
-                    Text(sesion.usuario.rol.etiqueta, style = MaterialTheme.typography.labelMedium)
+                Text("</>", Modifier.background(Pino, RoundedCornerShape(10.dp)).padding(9.dp),
+                    color = TextoPrincipal, style = MaterialTheme.typography.titleMedium)
+                Column(Modifier.weight(1f).padding(start = Espacio.s)) {
+                    Text("InsertCode", style = MaterialTheme.typography.titleLarge)
+                    Text("Ventas y distribución · ${sesion.usuario.rol.etiqueta}", color = TextoSecundario,
+                        style = MaterialTheme.typography.labelSmall)
                 }
-                Accion("Actualizar", modelo::actualizar, secundaria = true, habilitada = !estado.cargando && !estado.guardando)
+                IconButton(onClick = modelo::actualizar, enabled = !estado.cargando && !estado.guardando) {
+                    Icon(Icons.Default.Refresh, "Actualizar")
+                }
+                IconButton(onClick = salir) { Icon(Icons.AutoMirrored.Filled.ExitToApp, "Salir") }
             }
         },
         bottomBar = { if (compacto) Barra(menu, actual, elegir) }
@@ -150,7 +188,7 @@ private fun OperacionApp(
             Column(Modifier.weight(1f)) {
                 Mensajes(estado.cargando || estado.guardando, estado.sinConexion, estado.actualizada,
                     estado.error, estado.aviso, modelo::actualizar)
-                Destinos(nav, sesion, estado, modelo, salir, Modifier.weight(1f))
+                Destinos(nav, sesion, estado, modelo, login, salir, Modifier.weight(1f))
             }
         }
     }
@@ -162,6 +200,7 @@ private fun Destinos(
     sesion: Sesion,
     estadoActual: OperacionUiState,
     modelo: OperacionViewModel,
+    login: LoginViewModel,
     salir: () -> Unit,
     modifier: Modifier
 ) {
@@ -175,7 +214,7 @@ private fun Destinos(
 
     NavHost(nav, startDestination = Screen.Inicio.route, modifier = modifier) {
         composable(Screen.Inicio.route) {
-            HomeScreen(usuario, estado.operacion?.indicadores) {
+            HomeScreen(usuario, estado.operacion?.indicadores, estado.operacion?.entregas.orEmpty()) {
                 if (it == Screen.NuevoPedido) nuevo(null)
                 else nav.navigate(it.route) { launchSingleTop = true }
             }
@@ -185,7 +224,8 @@ private fun Destinos(
         }
         if (usuario.puede("comercial")) {
             composable(Screen.Catalogo.route) {
-                CatalogoScreen(estado.operacion?.productos, if (usuario.puede("crearPedido")) ({ nuevo(it) }) else null)
+                LaunchedEffect(Unit) { modelo.consultarUf() }
+                CatalogoScreen(estado.operacion?.productos, estado.uf, if (usuario.puede("crearPedido")) ({ nuevo(it) }) else null)
             }
             composable(Screen.Clientes.route) { ClientesScreen(estado.operacion?.clientes) }
             composable(Screen.Ventas.route) { VentasScreen(estado.operacion?.ventas) }
@@ -219,22 +259,38 @@ private fun Destinos(
                 }
             }
         }
-        composable(Screen.Perfil.route) { PerfilScreen(usuario, salir) }
+        composable(Screen.Turno.route) {
+            TurnoScreen(estado, modelo::actualizar, modelo::borrarCopia) { nav.navigate(Screen.Notas.route) }
+        }
+        composable(Screen.Notas.route) { NotasScreen(estado, modelo::notas, modelo::guardarNota) }
+        composable(Screen.Indicador.route) {
+            LaunchedEffect(Unit) { modelo.consultarUf() }
+            IndicadorScreen(estado.uf, modelo::consultarUf)
+        }
+        composable(Screen.Perfil.route) {
+            PerfilScreen(usuario, login, salir) { nav.navigate(Screen.Turno.route) }
+        }
     }
 }
 
 @Composable
 private fun Barra(menu: List<Screen>, actual: String?, elegir: (Screen) -> Unit) {
-    NavigationBar(containerColor = Pino) {
+    NavigationBar(
+        containerColor = Papel,
+        contentColor = TextoPrincipal
+    ) {
         menu.forEach { pantalla ->
             NavigationBarItem(
                 selected = actual == pantalla.route,
                 onClick = { elegir(pantalla) },
                 icon = { Icon(icono(pantalla), contentDescription = null) },
-                label = { Text(pantalla.titulo) },
+                label = { Text(pantalla.titulo, fontSize = 10.sp, maxLines = 1, softWrap = false) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Pino, selectedTextColor = Papel, indicatorColor = Salvia,
-                    unselectedIconColor = Salvia, unselectedTextColor = Papel
+                    selectedIconColor = AzulBrillante,
+                    selectedTextColor = TextoPrincipal,
+                    indicatorColor = Salvia,
+                    unselectedIconColor = TextoSecundario,
+                    unselectedTextColor = TextoSecundario
                 )
             )
         }
@@ -243,16 +299,16 @@ private fun Barra(menu: List<Screen>, actual: String?, elegir: (Screen) -> Unit)
 
 @Composable
 private fun MenuLateral(menu: List<Screen>, actual: String?, elegir: (Screen) -> Unit) {
-    NavigationRail(Modifier.fillMaxHeight().background(Pino), containerColor = Pino) {
+    NavigationRail(Modifier.fillMaxHeight().background(Papel), containerColor = Papel) {
         menu.forEach { pantalla ->
             NavigationRailItem(
                 selected = actual == pantalla.route,
                 onClick = { elegir(pantalla) },
                 icon = { Icon(icono(pantalla), contentDescription = null) },
-                label = { Text(pantalla.titulo) },
+                label = { Text(pantalla.titulo, fontSize = 10.sp, maxLines = 1, softWrap = false) },
                 colors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = Pino, selectedTextColor = Papel, indicatorColor = Salvia,
-                    unselectedIconColor = Salvia, unselectedTextColor = Papel
+                    selectedIconColor = AzulBrillante, selectedTextColor = TextoPrincipal, indicatorColor = Salvia,
+                    unselectedIconColor = TextoSecundario, unselectedTextColor = TextoSecundario
                 )
             )
         }
@@ -260,7 +316,10 @@ private fun MenuLateral(menu: List<Screen>, actual: String?, elegir: (Screen) ->
 }
 
 private fun icono(pantalla: Screen): ImageVector = when (pantalla) {
-    Screen.Pedidos -> Icons.AutoMirrored.Filled.List
+    Screen.Turno -> Icons.Default.Refresh
+    Screen.Notas -> Icons.Default.Edit
+    Screen.Indicador -> Icons.Default.Info
+    Screen.Entregas, Screen.Pedidos -> Icons.AutoMirrored.Filled.List
     Screen.Catalogo -> Icons.Filled.ShoppingCart
     Screen.Rutas -> Icons.Filled.LocationOn
     Screen.Perfil -> Icons.Filled.Person

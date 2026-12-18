@@ -3,7 +3,7 @@ package com.example.vicente_parrra.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -21,43 +21,44 @@ object Espacio {
     val sombra = 3.dp
 }
 
-private val Colores = lightColorScheme(
-    primary = Pino,
-    onPrimary = Papel,
-    primaryContainer = Salvia,
-    onPrimaryContainer = Pino,
-    secondary = Cobre,
+private val Colores = darkColorScheme(
+    primary = AzulBrillante,
+    onPrimary = FondoOscuro,
+    primaryContainer = AzulSuave,
+    onPrimaryContainer = Color(0xFFDBEAFE),
+    secondary = AzulBrillante,
     onSecondary = Color.White,
-    secondaryContainer = Arcilla,
-    onSecondaryContainer = Cobre,
-    tertiary = Ocre,
-    onTertiary = Papel,
-    tertiaryContainer = Arena,
-    onTertiaryContainer = Ocre,
-    background = Marfil,
-    onBackground = Tinta,
-    surface = Papel,
-    onSurface = Tinta,
-    surfaceVariant = Salvia,
-    onSurfaceVariant = TintaSuave,
+    secondaryContainer = SuperficieElevada,
+    onSecondaryContainer = TextoPrincipal,
+    tertiary = Ambar,
+    onTertiary = Color.Black,
+    tertiaryContainer = AmbarFondo,
+    onTertiaryContainer = Ambar,
+    background = FondoOscuro,
+    onBackground = TextoPrincipal,
+    surface = SuperficieOscura,
+    onSurface = TextoPrincipal,
+    surfaceVariant = SuperficieElevada,
+    onSurfaceVariant = TextoSecundario,
     surfaceTint = Color.Transparent,
-    outline = Borde,
-    outlineVariant = Borde,
-    error = Granate,
+    outline = BordeSutil,
+    outlineVariant = BordeSutil,
+    error = RojoError,
     onError = Color.White,
-    errorContainer = Arcilla,
-    onErrorContainer = Granate
+    errorContainer = RojoFondo,
+    onErrorContainer = Color(0xFFFCA5A5)
 )
 
 private val Formas = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(14.dp),
-    extraLarge = RoundedCornerShape(14.dp)
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
 @Composable
 fun Vicente_parrraTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = Colores, typography = Typography, shapes = Formas, content = content)
 }
+
