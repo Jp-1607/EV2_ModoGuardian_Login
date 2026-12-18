@@ -4,7 +4,7 @@ import com.example.vicente_parrra.model.EstadoPedido
 import com.example.vicente_parrra.model.Rol
 import com.example.vicente_parrra.model.Usuario
 import com.example.vicente_parrra.navigation.Screen
-import com.example.vicente_parrra.ui.screen.fechaValida
+import com.example.vicente_parrra.model.Validaciones.fechaValida
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

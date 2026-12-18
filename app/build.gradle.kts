@@ -13,11 +13,25 @@ android {
         applicationId = "com.example.vicente_parrra"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "2.0"
 
         buildConfigField("String", "API_URL", "\"https://insertcode-ventas-dsy1105-004d.proudgnat21.chatgpt.site/\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    val claveFirma = System.getenv("INSERTCODE_FIRMA")
+    if (!claveFirma.isNullOrBlank()) {
+        signingConfigs.create("evaluacion") {
+            storeFile = rootProject.file("firma/insertcode-ev4.jks")
+            keyAlias = "insertcode-ev4"
+            storePassword = claveFirma
+            keyPassword = claveFirma
+        }
+    }
+    buildTypes.getByName("release") {
+        applicationIdSuffix = ".ev4"
+        if (!claveFirma.isNullOrBlank()) signingConfig = signingConfigs.getByName("evaluacion")
     }
 
     compileOptions {
@@ -81,6 +95,10 @@ dependencies {
 
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     useJUnitPlatform()
+    val agente = project.findProperty("agenteCobertura")
+    if (agente != null) {
+        jvmArgs("-javaagent:$agente=destfile=${layout.buildDirectory.get()}/cobertura.exec,append=false,includes=com.example.vicente_parrra.*")
+    }
     jvmArgumentProviders.add(org.gradle.process.CommandLineArgumentProvider {
         listOf("-javaagent:${agentePruebas.singleFile.absolutePath}")
     })
