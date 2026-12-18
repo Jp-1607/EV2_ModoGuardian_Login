@@ -1,7 +1,7 @@
 export const permisosPorRol = {
   ADMIN: ['usuarios', 'comercial', 'pedidos', 'despacho', 'indicadores'],
-  SUPERVISOR: ['pedidos', 'despacho', 'indicadores'],
-  VENDEDOR: ['comercial', 'pedidos', 'crearPedido'],
+  SUPERVISOR: ['pedidos', 'despacho', 'indicadores', 'comercial'],
+  VENDEDOR: ['comercial', 'pedidos', 'crearPedido', 'despacho', 'indicadores'],
   REPARTIDOR: ['despacho', 'actualizarEntrega']
 }
 

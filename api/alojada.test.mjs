@@ -48,3 +48,36 @@ test('La API alojada comparte pedidos y sesiones entre solicitudes concurrentes'
   assert.equal((await llamar('/sesiones/actual', 'DELETE', undefined, vendedor)).status, 200)
   assert.equal((await llamar('/operacion', 'GET', undefined, vendedor)).status, 401)
 })
+
+test('El código cambia la clave una sola vez y las notas pertenecen a la cuenta', async () => {
+  const objetos = new Map()
+  const env = { BUCKET: {
+    get: async clave => objetos.get(clave),
+    async put(clave, valor) {
+      objetos.set(clave, { etag: crypto.randomUUID(), json: async () => JSON.parse(valor) })
+      return true
+    }
+  } }
+  async function enviar(ruta, metodo, cuerpo, token, esperado = 200) {
+    const headers = { 'X-InsertCode-Sesion': 'Bearer ' + token }
+    const r = await api.fetch(new Request('https://insertcode.test' + ruta, { method: metodo, headers, body: JSON.stringify(cuerpo) }), env)
+    assert.equal(r.status, esperado)
+    return r.json()
+  }
+  const cuenta = { nombre: 'Cuenta ventas', correo: 'pruebas@insertcode.test', clave: crypto.randomUUID() }
+  const alta = await enviar('/registro', 'POST', cuenta, null, 201)
+  await enviar('/perfil', 'PUT', { nombre: 'Otra cuenta' }, alta.token)
+  assert.equal((await enviar('/perfil', 'GET', undefined, alta.token)).nombre, 'Otra cuenta')
+  const cambio = { correo: cuenta.correo, codigo: alta.codigo, clave: crypto.randomUUID() }
+  await enviar('/recuperacion', 'POST', cambio)
+  await enviar('/recuperacion', 'POST', cambio, null, 403)
+  await enviar('/perfil', 'GET', undefined, alta.token, 401)
+  const { token } = await enviar('/sesiones', 'POST', cambio, null, 201)
+  const [nota] = await enviar('/notas', 'POST', { texto: 'Enviar pedido' }, token, 201)
+  const ruta = '/notas/' + nota.id
+  const otro = await enviar('/registro', 'POST', { ...cuenta, correo: 'otro@insertcode.test' }, null, 201)
+  await enviar(ruta, 'DELETE', undefined, otro.token, 404)
+  await enviar(ruta, 'PUT', { texto: 'Entregado' }, token)
+  assert.equal((await enviar('/notas', 'GET', undefined, token))[0].texto, 'Entregado')
+  assert.deepEqual(await enviar(ruta, 'DELETE', undefined, token), [])
+})

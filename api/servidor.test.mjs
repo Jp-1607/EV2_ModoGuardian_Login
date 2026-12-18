@@ -44,7 +44,7 @@ test('Entrega, ventas y permisos se mantienen coherentes a lo largo de un pedido
     const previa = (await inicio.peticion('/operacion', supervisor)).datos.indicadores
     const comercial = (await inicio.peticion('/operacion', vendedor)).datos
     assert.equal(comercial.productos.length, 3)
-    assert.equal(comercial.entregas.length, 0)
+    assert.equal(comercial.entregas.length, 3)
     const [ruta] = (await inicio.peticion('/rutas-disponibles', vendedor)).datos
     const pedido = {
       idOperacion: randomUUID(), clienteId: comercial.clientes[0].id, rutaId: ruta.id,

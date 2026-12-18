@@ -1,3 +1,4 @@
+import { notasDeTurno } from './notas.mjs'
 import { ErrorApi, exigir, resumen, crearPedido, cambiarEntrega, editarUsuario, registrarCuenta, registrarGoogle, permisosDe, permisosPorRol, usuarioPublico } from './operacion.mjs'
 import inicial from './semilla.json' with { type: 'json' }
 
@@ -30,7 +31,24 @@ async function sesion(datos, usuario) {
   return { token, usuario: usuarioPublico(usuario) }
 }
 
-async function rutaApi(metodo, ruta, cuerpo, llaveSesion, datos) {
+function autenticarSesion(datos, llaveSesion) {
+  const acceso = datos.sesiones[llaveSesion]
+  const usuario = acceso && datos.usuarios.find(u => u.id === acceso.id && u.activo)
+  exigir(usuario && acceso.vence > Date.now() && acceso.hash === usuario.hash && acceso.rol === usuario.rol &&
+    acceso.permisos === permisosDe(usuario).join(), 401, 'Vuelve a iniciar sesión.')
+  return usuario
+}
+
+async function rutaApi(metodo, ruta, cuerpo, llaveSesion, datos, peticion, almacen) {
+  if (metodo === 'POST' && ruta === '/recuperacion') {
+    const cuenta = datos.usuarios.find(u => u.activo && u.correo === String(cuerpo.correo).trim().toLowerCase())
+    exigir(cuenta?.recuperacion && typeof cuerpo.codigo === 'string' &&
+      cuenta.recuperacion === await huella(cuerpo.codigo.trim().toUpperCase()), 403, 'Correo o código de recuperación incorrecto.')
+    exigir(typeof cuerpo.clave === 'string' && cuerpo.clave.length >= 8 && cuerpo.clave.length <= 64, 422, 'Usa entre 8 y 64 caracteres.')
+    Object.assign(cuenta, await identidad(cuerpo.clave))
+    delete cuenta.recuperacion
+    return responder(200, { actualizada: true })
+  }
   if (metodo === 'POST' && ruta === '/sesiones') {
     const usuario = datos.usuarios.find(u => u.activo && u.correo === String(cuerpo.correo).trim().toLowerCase())
     exigir(usuario?.hash && typeof cuerpo.clave === 'string' && cuerpo.clave.length <= 64 &&
@@ -40,7 +58,9 @@ async function rutaApi(metodo, ruta, cuerpo, llaveSesion, datos) {
   if (metodo === 'POST' && ruta === '/registro') {
     const usuario = registrarCuenta(datos, cuerpo, () => ({}))
     Object.assign(usuario, await identidad(cuerpo.clave))
-    return responder(201, await sesion(datos, usuario))
+    const codigo = aleatorio().slice(0, 16).toUpperCase()
+    usuario.recuperacion = await huella(codigo)
+    return responder(201, { ...await sesion(datos, usuario), codigo })
   }
   if (metodo === 'GET' && ruta === '/google/desafio') {
     depurar(datos.desafios)
@@ -60,10 +80,24 @@ async function rutaApi(metodo, ruta, cuerpo, llaveSesion, datos) {
     delete datos.desafios[cuerpo.nonce]
     return responder(201, await sesion(datos, usuario))
   }
-  const acceso = datos.sesiones[llaveSesion]
-  const usuario = acceso && datos.usuarios.find(u => u.id === acceso.id && u.activo)
-  exigir(usuario && acceso.vence > Date.now() && acceso.hash === usuario.hash && acceso.rol === usuario.rol &&
-    acceso.permisos === permisosDe(usuario).join(), 401, 'Vuelve a iniciar sesión.')
+  const usuario = autenticarSesion(datos, llaveSesion)
+  if (ruta === '/perfil' && metodo === 'GET') return responder(200, usuarioPublico(usuario))
+  if (ruta === '/perfil' && metodo === 'PUT') {
+    const nombre = typeof cuerpo.nombre === 'string' ? cuerpo.nombre.trim() : ''
+    exigir(nombre.length >= 3 && nombre.length <= 80, 422, 'Usa un nombre de 3 a 80 caracteres.')
+    usuario.nombre = nombre
+    for (const ruta of datos.rutas) if (ruta.repartidorId === usuario.id) ruta.repartidor = nombre
+    return responder(200, usuarioPublico(usuario))
+  }
+  if (ruta === '/perfil/codigo' && metodo === 'POST') {
+    exigir(!usuario.googleId && !inicial.usuarios.some(u => u.id === usuario.id), 409, 'Solo las cuentas creadas con correo requieren un código.')
+    const codigo = aleatorio().slice(0, 16).toUpperCase()
+    usuario.recuperacion = await huella(codigo)
+    return responder(200, { codigo })
+  }
+  if (ruta === '/notas' || ruta.startsWith('/notas/')) {
+    return notasDeTurno(peticion, almacen, usuario, cuerpo?.texto)
+  }
   const permisos = permisosDe(usuario)
   const autorizar = permiso => exigir(permisos.includes(permiso), 403, 'Tu rol no puede realizar esta operación.')
   if (ruta === '/sesiones/actual' && metodo === 'DELETE') {
@@ -94,7 +128,11 @@ async function rutaApi(metodo, ruta, cuerpo, llaveSesion, datos) {
     const id = editar?.[1]
     exigir(!inicial.usuarios.some(u => u.id === id), 409, 'Las cuatro cuentas de evaluación son fijas. Puedes editar las cuentas creadas durante la prueba.')
     const resultado = editarUsuario(datos, id, cuerpo, usuario, () => ({}))
-    if (cuerpo.clave) Object.assign(datos.usuarios.find(u => u.id === resultado.id), await identidad(cuerpo.clave))
+    if (cuerpo.clave) {
+      const editado = datos.usuarios.find(u => u.id === resultado.id)
+      Object.assign(editado, await identidad(cuerpo.clave))
+      delete editado.recuperacion
+    }
     return responder(id ? 200 : 201, resultado)
   }
   throw new ErrorApi(404, 'No se encontró la operación.')
@@ -141,8 +179,8 @@ export default {
       for (let intento = 0; intento < 5; intento++) {
         const actual = await env.BUCKET.get(objeto)
         const datos = actual ? await actual.json() : structuredClone(inicial)
-        const respuesta = await rutaApi(metodo, ruta, cuerpo, llave, datos)
-        if (metodo === 'GET' && ruta !== '/google/desafio') return respuesta
+        const respuesta = await rutaApi(metodo, ruta, cuerpo, llave, datos, peticion, env.BUCKET)
+        if (ruta === '/notas' || ruta.startsWith('/notas/') || (metodo === 'GET' && ruta !== '/google/desafio')) return respuesta
         const onlyIf = actual ? { etagMatches: actual.etag } : new Headers({ 'If-None-Match': '*' })
         const guardado = await env.BUCKET.put(objeto, JSON.stringify(datos), { onlyIf })
         if (guardado) return respuesta
