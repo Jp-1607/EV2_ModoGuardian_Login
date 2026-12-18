@@ -68,7 +68,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.vicente_parrra.model.Sesion
 import com.example.vicente_parrra.navigation.Screen
-import com.example.vicente_parrra.ui.components.Accion
 import com.example.vicente_parrra.ui.components.Mensajes
 import com.example.vicente_parrra.ui.screen.CatalogoScreen
 import com.example.vicente_parrra.ui.screen.ClientesScreen
@@ -225,7 +224,7 @@ private fun Destinos(
         if (usuario.puede("comercial")) {
             composable(Screen.Catalogo.route) {
                 LaunchedEffect(Unit) { modelo.consultarUf() }
-                CatalogoScreen(estado.operacion?.productos, estado.uf, if (usuario.puede("crearPedido")) ({ nuevo(it) }) else null)
+                CatalogoScreen(estado, modelo::consultarUf, if (usuario.puede("crearPedido")) ({ nuevo(it) }) else null)
             }
             composable(Screen.Clientes.route) { ClientesScreen(estado.operacion?.clientes) }
             composable(Screen.Ventas.route) { VentasScreen(estado.operacion?.ventas) }
@@ -265,7 +264,7 @@ private fun Destinos(
         composable(Screen.Notas.route) { NotasScreen(estado, modelo::notas, modelo::guardarNota) }
         composable(Screen.Indicador.route) {
             LaunchedEffect(Unit) { modelo.consultarUf() }
-            IndicadorScreen(estado.uf, modelo::consultarUf)
+            IndicadorScreen(estado, modelo::consultarUf)
         }
         composable(Screen.Perfil.route) {
             PerfilScreen(usuario, login, salir) { nav.navigate(Screen.Turno.route) }

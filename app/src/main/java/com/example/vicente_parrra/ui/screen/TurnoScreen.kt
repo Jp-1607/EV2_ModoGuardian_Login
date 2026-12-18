@@ -88,15 +88,25 @@ fun NotasScreen(estado: OperacionUiState, consultar: () -> Unit, guardar: (Cambi
 }
 
 @Composable
-fun IndicadorScreen(uf: Cotizacion?, actualizar: () -> Unit) {
+internal fun ValorUf(estado: OperacionUiState, actualizar: () -> Unit) {
+    when {
+        estado.consultandoUf -> Text("Consultando la UF…", color = TextoSecundario)
+        estado.uf != null -> Text(estado.uf.referencia(), color = AzulBrillante)
+        else -> Accion("Reintentar consulta de UF", actualizar, secundaria = true)
+    }
+}
+
+@Composable
+fun IndicadorScreen(estado: OperacionUiState, actualizar: () -> Unit) {
+    val uf = estado.uf
     var pesos by rememberSaveable { mutableStateOf("") }
     Pantalla("Unidad de fomento", "Referencia comercial · mindicador.cl") {
         Panel(Modifier.fillMaxWidth()) {
-            Text(uf?.referencia() ?: "Sin cotización disponible", color = VerdeEsmeralda)
+            ValorUf(estado, actualizar)
             OutlinedTextField(pesos, { pesos = it.filter(Char::isDigit).take(12) },
                 label = { Text("Monto en pesos chilenos") }, singleLine = true)
             if (uf != null) pesos.toLongOrNull()?.let { Text(uf.convertir(it), style = MaterialTheme.typography.titleLarge) }
-            Accion("Actualizar UF", actualizar)
+            if (uf != null) Accion("Actualizar UF", actualizar, habilitada = !estado.consultandoUf)
         }
     }
 }

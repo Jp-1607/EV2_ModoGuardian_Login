@@ -55,7 +55,6 @@ import com.example.vicente_parrra.ui.theme.TextoPrincipal
 import com.example.vicente_parrra.ui.theme.TextoSecundario
 import com.example.vicente_parrra.viewmodel.OperacionUiState
 import com.example.vicente_parrra.model.Validaciones
-import com.example.vicente_parrra.model.Cotizacion
 import com.example.vicente_parrra.ui.components.ErrorCampo
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -98,9 +97,11 @@ fun ClientesScreen(clientes: List<Cliente>?) {
 }
 
 @Composable
-fun CatalogoScreen(productos: List<Producto>?, uf: Cotizacion?, cotizar: ((String) -> Unit)?) {
+fun CatalogoScreen(estado: OperacionUiState, consultar: () -> Unit, cotizar: ((String) -> Unit)?) {
+    val productos = estado.operacion?.productos
+    val uf = estado.uf
     Pantalla("Catálogo de soluciones", "Productos y licencias para cotizar") {
-        Text(uf?.referencia() ?: "Precios en CLP · UF sin actualizar", color = AzulBrillante)
+        ValorUf(estado, consultar)
         TextoLista(productos, "No hay productos en el catálogo.")
         productos.orEmpty().forEach { producto ->
             Panel(Modifier.fillMaxWidth()) {

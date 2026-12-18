@@ -23,15 +23,12 @@ import com.example.vicente_parrra.model.Validaciones
 import com.example.vicente_parrra.ui.components.ErrorCampo
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.vicente_parrra.model.Usuario
 import com.example.vicente_parrra.ui.components.Accion
 import com.example.vicente_parrra.ui.components.Panel
 import com.example.vicente_parrra.ui.components.Pantalla
 import com.example.vicente_parrra.ui.theme.AzulBrillante
-import com.example.vicente_parrra.ui.theme.AzulPrimario
 import com.example.vicente_parrra.ui.theme.AzulSuave
 import com.example.vicente_parrra.ui.theme.Espacio
 import com.example.vicente_parrra.ui.theme.TextoPrincipal

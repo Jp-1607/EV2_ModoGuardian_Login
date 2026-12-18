@@ -47,20 +47,14 @@ import com.example.vicente_parrra.ui.theme.TextoPrincipal
 import com.example.vicente_parrra.ui.theme.TextoSecundario
 import com.example.vicente_parrra.ui.theme.VerdeEsmeralda
 import com.example.vicente_parrra.ui.theme.VerdeFondo
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.example.vicente_parrra.ui.theme.Arcilla
 import com.example.vicente_parrra.ui.theme.Arena
-import com.example.vicente_parrra.ui.theme.Granate
 import com.example.vicente_parrra.ui.theme.Musgo
 import com.example.vicente_parrra.ui.theme.Ocre
-import com.example.vicente_parrra.ui.theme.Salvia
 import java.text.NumberFormat
 import java.util.Locale
-import com.example.vicente_parrra.ui.theme.Tinta
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material3.LinearProgressIndicator
 

@@ -10,7 +10,7 @@ object RetrofitInstance {
     val indicadores: IndicadoresApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://mindicador.cl/")
-            .client(OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build())
+            .client(OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(35, TimeUnit.SECONDS).callTimeout(45, TimeUnit.SECONDS).build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(IndicadoresApi::class.java)

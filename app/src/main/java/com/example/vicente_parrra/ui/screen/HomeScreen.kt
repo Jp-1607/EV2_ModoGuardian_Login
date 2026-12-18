@@ -3,18 +3,15 @@ package com.example.vicente_parrra.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +33,6 @@ import com.example.vicente_parrra.ui.components.moneda
 import com.example.vicente_parrra.ui.theme.Ambar
 import com.example.vicente_parrra.ui.theme.AzulBrillante
 import com.example.vicente_parrra.ui.theme.Espacio
-import com.example.vicente_parrra.ui.theme.Morado
 import com.example.vicente_parrra.ui.theme.SuperficieElevada
 import com.example.vicente_parrra.ui.theme.TextoPrincipal
 import com.example.vicente_parrra.ui.theme.TextoSecundario

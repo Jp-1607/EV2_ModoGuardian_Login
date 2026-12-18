@@ -31,6 +31,7 @@ import retrofit2.HttpException
 data class OperacionUiState(
     val notas: List<Nota>? = null,
     val uf: Cotizacion? = null,
+    val consultandoUf: Boolean = false,
     val operacion: Operacion? = null,
     val actualizada: Long? = null,
     val sinConexion: Boolean = false,
@@ -79,6 +80,8 @@ class OperacionViewModel(
     fun actualizar() = ejecutar { refrescar(it) }
 
     fun consultarUf() {
+        if (datos.value.consultandoUf) return
+        datos.update { it.copy(consultandoUf = true) }
         viewModelScope.launch {
             val valor = try {
                 indicadores.uf().serie.firstOrNull { it.valor > 0 }
@@ -87,7 +90,7 @@ class OperacionViewModel(
             } catch (_: Exception) {
                 null
             }
-            datos.update { it.copy(uf = valor) }
+            datos.update { it.copy(uf = valor, consultandoUf = false) }
         }
     }
 

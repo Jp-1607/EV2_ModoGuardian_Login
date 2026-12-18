@@ -31,7 +31,6 @@ import com.example.vicente_parrra.ui.components.Pantalla
 import com.example.vicente_parrra.ui.theme.Ambar
 import com.example.vicente_parrra.ui.theme.AzulBrillante
 import com.example.vicente_parrra.ui.theme.BordeSutil
-import com.example.vicente_parrra.ui.theme.Espacio
 import com.example.vicente_parrra.ui.theme.FondoOscuro
 import com.example.vicente_parrra.ui.theme.TextoPrincipal
 import com.example.vicente_parrra.ui.theme.TextoSecundario

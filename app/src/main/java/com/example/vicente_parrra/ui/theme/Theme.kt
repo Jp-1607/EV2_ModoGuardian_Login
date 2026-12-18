@@ -61,4 +61,3 @@ private val Formas = Shapes(
 fun Vicente_parrraTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = Colores, typography = Typography, shapes = Formas, content = content)
 }
-
