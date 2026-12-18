@@ -7,10 +7,19 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitInstance {
+    val indicadores: IndicadoresApi by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://mindicador.cl/")
+            .client(OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build())
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(IndicadoresApi::class.java)
+    }
+
     val api: ApiService by lazy {
         Retrofit.Builder()
             .baseUrl(BuildConfig.API_URL)
-            .client(OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build())
+            .client(OkHttpClient.Builder().readTimeout(35, TimeUnit.SECONDS).callTimeout(40, TimeUnit.SECONDS).build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ApiService::class.java)

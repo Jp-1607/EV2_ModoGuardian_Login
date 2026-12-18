@@ -30,7 +30,7 @@ data class Usuario(
     fun puede(permiso: String): Boolean = permiso in permisos
 }
 
-data class Sesion(val usuario: Usuario, val token: String)
+data class Sesion(val usuario: Usuario, val token: String, val codigo: String? = null)
 data class Credenciales(val correo: String, val clave: String)
 data class Cliente(val id: String, val nombre: String, val sucursal: String, val direccion: String)
 data class Producto(val id: String, val nombre: String, val categoria: String, val descripcion: String, val precio: Long)

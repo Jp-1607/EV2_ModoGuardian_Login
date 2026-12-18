@@ -1,5 +1,7 @@
 package com.example.vicente_parrra.repository
 
+import com.example.vicente_parrra.model.Perfil
+import com.example.vicente_parrra.model.Recuperacion
 import com.example.vicente_parrra.model.CredencialGoogle
 import com.example.vicente_parrra.model.Credenciales
 import com.example.vicente_parrra.model.RegistroCuenta
@@ -8,6 +10,10 @@ import com.example.vicente_parrra.remote.ApiService
 import com.example.vicente_parrra.remote.RetrofitInstance
 
 class AuthRepository(private val api: ApiService = RetrofitInstance.api) {
+    suspend fun recuperar(datos: Recuperacion) = api.recuperar(datos)
+    suspend fun perfil(sesion: Sesion, nombre: String) = api.perfil("Bearer ${sesion.token}", Perfil(nombre.trim()))
+    suspend fun codigo(sesion: Sesion) = api.codigo("Bearer ${sesion.token}", emptyMap()).codigo
+
     suspend fun disponible() = api.salud().estado == "ok"
 
     suspend fun autenticar(email: String, password: String): Sesion =

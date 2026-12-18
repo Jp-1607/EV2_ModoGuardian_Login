@@ -2,7 +2,9 @@ package com.example.vicente_parrra.viewmodel
 
 import android.app.Application
 import android.content.Context
-import android.util.Patterns
+import android.content.SharedPreferences
+import com.example.vicente_parrra.model.Validaciones
+import com.example.vicente_parrra.model.Recuperacion
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.vicente_parrra.model.CredencialGoogle
@@ -20,9 +22,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = AuthRepository()
-    private val preferencias = application.getSharedPreferences("insertcode", Context.MODE_PRIVATE)
+class LoginViewModel(
+    application: Application,
+    private val repository: AuthRepository,
+    private val preferencias: SharedPreferences
+) : AndroidViewModel(application) {
+    constructor(application: Application) : this(
+        application, AuthRepository(), application.getSharedPreferences("insertcode", Context.MODE_PRIVATE)
+    )
+
     private val correoRecordado get() = preferencias.getString("ultimo_correo", null)
     private val datos = MutableStateFlow(
         LoginUiState(email = correoRecordado.orEmpty(), recordarCorreo = correoRecordado != null)
@@ -55,25 +63,25 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     fun recordarCorreo(valor: Boolean) = datos.update { it.copy(recordarCorreo = valor) }
 
     fun cambiarModo() = datos.update {
-        if (it.isLoading) it else it.copy(registrando = !it.registrando, nombre = "", password = "", errores = LoginErrores())
+        if (it.isLoading) it else it.copy(registrando = !it.registrando, recuperando = false, aviso = null, nombre = "", password = "", errores = LoginErrores())
     }
+
+    fun recuperar() = datos.update {
+        it.copy(recuperando = !it.recuperando, registrando = false, password = "", codigo = "", aviso = null, errores = LoginErrores())
+    }
+
+    fun codigo(valor: String) = datos.update { it.copy(codigo = valor.trim().take(16), errores = LoginErrores()) }
 
     fun validarFormulario(): Boolean {
         val actual = datos.value
         val correo = actual.email.trim()
         val errores = LoginErrores(
-            nombre = if (actual.registrando && actual.nombre.trim().length !in 3..80) "Ingresa un nombre ficticio de 3 a 80 caracteres." else null,
-            email = when {
-                correo.isEmpty() -> "Ingresa tu correo."
-                !Patterns.EMAIL_ADDRESS.matcher(correo).matches() -> "Ingresa un correo válido."
-                actual.registrando && !correo.endsWith("@insertcode.test", ignoreCase = true) -> "Usa un correo ficticio @insertcode.test."
-                else -> null
-            },
-            password = when {
-                actual.password.isEmpty() -> "Ingresa tu contraseña."
-                actual.password.length !in 8..64 -> "Usa entre 8 y 64 caracteres."
-                else -> null
-            }
+            nombre = if (actual.registrando) Validaciones.nombre(actual.nombre) else null,
+            email = Validaciones.correo(correo),
+            password = Validaciones.clave(actual.password),
+            general = if (actual.recuperando && !actual.codigo.matches(Regex("[a-fA-F0-9]{16}"))) {
+                "Escribe el código de 16 caracteres que guardaste."
+            } else null
         )
         datos.update { it.copy(errores = errores) }
         return errores == LoginErrores()
@@ -84,6 +92,11 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         val solicitud = datos.value
         viewModelScope.launch {
             procesar {
+                if (solicitud.recuperando) {
+                    repository.recuperar(Recuperacion(solicitud.email.trim(), solicitud.codigo, solicitud.password))
+                    datos.value = LoginUiState(email = solicitud.email, disponible = true, aviso = "Contraseña actualizada. Ingresa con tu nueva clave.")
+                    return@procesar
+                }
                 val sesion = if (solicitud.registrando) {
                     repository.registrar(solicitud.nombre, solicitud.email, solicitud.password)
                 } else {
@@ -124,7 +137,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     fun avisar(mensaje: String) = datos.update { it.copy(errores = LoginErrores(general = mensaje)) }
 
     private fun abrirSesion(sesion: Sesion) {
-        datos.update { it.copy(password = "", sesion = sesion) }
+        datos.update { it.copy(password = "", sesion = sesion, aviso = null) }
     }
 
     private suspend fun procesar(accion: suspend () -> Unit) {
@@ -142,6 +155,29 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             datos.update { it.copy(isLoading = false) }
         }
     }
+
+    fun editarPerfil(nombre: String) {
+        val sesion = datos.value.sesion ?: return
+        Validaciones.nombre(nombre)?.let { avisar(it); return }
+        viewModelScope.launch {
+            procesar {
+                val usuario = repository.perfil(sesion, nombre)
+                datos.update { if (it.sesion?.token == sesion.token) it.copy(sesion = sesion.copy(usuario = usuario), aviso = "Perfil actualizado.") else it }
+            }
+        }
+    }
+
+    fun generarCodigo() {
+        val sesion = datos.value.sesion ?: return
+        viewModelScope.launch {
+            procesar {
+                val codigo = repository.codigo(sesion)
+                datos.update { if (it.sesion?.token == sesion.token) it.copy(sesion = sesion.copy(codigo = codigo)) else it }
+            }
+        }
+    }
+
+    fun ocultarCodigo() = datos.update { it.copy(sesion = it.sesion?.copy(codigo = null)) }
 
     fun cerrarSesion(aviso: String? = null) {
         val sesion = datos.value.sesion

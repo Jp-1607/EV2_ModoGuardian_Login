@@ -14,6 +14,7 @@ import com.example.vicente_parrra.model.Pedido
 import com.example.vicente_parrra.model.RutaDisponible
 import com.example.vicente_parrra.model.Sesion
 import com.example.vicente_parrra.model.Usuario
+import com.example.vicente_parrra.model.*
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -25,6 +26,27 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 
 interface ApiService {
+    @POST("recuperacion")
+    suspend fun recuperar(@Body solicitud: Recuperacion): Map<String, Boolean>
+
+    @PUT("perfil")
+    suspend fun perfil(@Header("X-InsertCode-Sesion") sesion: String, @Body perfil: Perfil): Usuario
+
+    @POST("perfil/codigo")
+    suspend fun codigo(@Header("X-InsertCode-Sesion") sesion: String, @Body datos: Map<String, String>): Codigo
+
+    @GET("notas")
+    suspend fun notas(@Header("X-InsertCode-Sesion") sesion: String): List<Nota>
+
+    @POST("notas")
+    suspend fun crearNota(@Header("X-InsertCode-Sesion") sesion: String, @Body datos: TextoNota): List<Nota>
+
+    @PUT("notas/{id}")
+    suspend fun editarNota(@Header("X-InsertCode-Sesion") sesion: String, @Path("id") id: String, @Body datos: TextoNota): List<Nota>
+
+    @DELETE("notas/{id}")
+    suspend fun borrarNota(@Header("X-InsertCode-Sesion") sesion: String, @Path("id") id: String): List<Nota>
+
     @GET("salud")
     suspend fun salud(): SaludApi
 
