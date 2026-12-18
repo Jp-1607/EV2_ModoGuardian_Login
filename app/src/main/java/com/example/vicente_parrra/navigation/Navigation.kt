@@ -1,40 +1,29 @@
 package com.example.vicente_parrra.navigation
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.launch
+import com.example.vicente_parrra.model.Usuario
 
-sealed class Screen(val route: String) {
-    data object Login : Screen("login")
-    data object HomeAdmin : Screen("home_admin")
-    data object HomeSupervisor : Screen("home_supervisor")
-    data object HomeOperador : Screen("home_operador")
-}
+enum class Screen(val route: String, val titulo: String, val permiso: String? = null) {
+    Inicio("inicio", "Dashboard"),
+    Pedidos("pedidos", "Pedidos", "pedidos"),
+    Catalogo("catalogo", "Catálogo", "comercial"),
+    Clientes("clientes", "Clientes", "comercial"),
+    Ventas("ventas", "Ventas", "comercial"),
+    Rutas("rutas", "Ruta GPS", "despacho"),
+    Entregas("entregas", "Entregas", "despacho"),
+    Turno("turno", "Room / Sync"),
+    Notas("notas", "Notas"),
+    Indicador("uf", "UF"),
+    Perfil("perfil", "Perfil"),
+    Usuarios("usuarios", "Usuarios", "usuarios"),
+    NuevoPedido("nuevo_pedido", "Nuevo pedido", "crearPedido");
 
-sealed class NavigationEvent {
-    data class NavigateTo(val screen: Screen) : NavigationEvent()
-    data object NavigateBack : NavigationEvent()
-}
+    fun disponible(usuario: Usuario): Boolean = permiso == null || usuario.puede(permiso)
 
-class NavigationViewModel : ViewModel() {
-
-    // La actividad observa este flujo y ejecuta la navegación desde un solo lugar.
-    private val _navigationEvent = MutableSharedFlow<NavigationEvent>()
-    val navigationEvent: SharedFlow<NavigationEvent> = _navigationEvent.asSharedFlow()
-
-    fun navigateTo(screen: Screen) {
-        viewModelScope.launch {
-            _navigationEvent.emit(NavigationEvent.NavigateTo(screen))
-        }
-    }
-
-    fun navigateBack() {
-        viewModelScope.launch {
-            _navigationEvent.emit(NavigationEvent.NavigateBack)
+    companion object {
+        fun menu(usuario: Usuario): List<Screen> {
+            val opciones = listOf(Pedidos, Catalogo, Entregas, Turno, Notas, Indicador)
+            val centrales = opciones.filter { it.disponible(usuario) }.take(if (Rutas.disponible(usuario)) 2 else 3)
+            return listOf(Inicio) + centrales + listOf(Rutas, Perfil).filter { it.disponible(usuario) }
         }
     }
 }
-
